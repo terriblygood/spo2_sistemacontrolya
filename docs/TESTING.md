@@ -21,24 +21,37 @@ npm install
 
 ### Запуск тестов
 
-**Service Users:**
+**⚠️ Важно:** Тесты требуют запущенную БД в Docker.
+
+**Рекомендуемый способ (в Docker контейнере):**
 ```bash
-cd backend/service_users
-npm test
+# 1. Запустите Docker контейнеры
+cd backend
+docker-compose up -d
+
+# 2. Запустите тесты в Docker контейнере
+docker-compose exec service_users npm test
+docker-compose exec service_orders npm test
 ```
 
-**Service Orders:**
+**Альтернативный способ (локально, если БД доступна на localhost:5432):**
 ```bash
-cd backend/service_orders
+cd backend/service_users
+npm install
+npm test
+
+cd ../service_orders
+npm install
 npm test
 ```
 
 **С покрытием кода:**
 ```bash
-npm test -- --coverage
+docker-compose exec service_users npm test -- --coverage
+docker-compose exec service_orders npm test -- --coverage
 ```
 
-**В режиме watch:**
+**В режиме watch (локально):**
 ```bash
 npm run test:watch
 ```

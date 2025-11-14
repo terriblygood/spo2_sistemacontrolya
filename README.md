@@ -51,11 +51,20 @@ docker-compose down
 
 ### Юнит-тесты (25+ тестов)
 
-```bash
-# Service Users
-cd service_users && npm install && npm test
+**Важно:** Для тестов нужна запущенная БД в Docker.
 
-# Service Orders
+```bash
+# 1. Запустите Docker контейнеры
+docker-compose up -d
+
+# 2. Запустите тесты в Docker контейнере
+docker-compose exec service_users npm test
+docker-compose exec service_orders npm test
+```
+
+**Или локально (если БД доступна на localhost:5432):**
+```bash
+cd service_users && npm install && npm test
 cd service_orders && npm install && npm test
 ```
 

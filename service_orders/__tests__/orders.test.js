@@ -1,32 +1,72 @@
 const request = require('supertest');
-const express = require('express');
 const jwt = require('jsonwebtoken');
-const orderRoutes = require('../src/routes/orderRoutes');
+const bcrypt = require('bcryptjs');
+const { v4: uuidv4 } = require('uuid');
+const app = require('./app');
+const { pool } = require('../src/db');
 
-const app = express();
-app.use(express.json());
-app.use('/v1/orders', orderRoutes);
-
-const testUserId = 'cab9fe0b-e964-4147-bb01-ea03f1babcbd';
-const testUserId2 = 'bbb9fe0b-e964-4147-bb01-ea03f1babcbd';
-
-const createToken = (userId, roles = ['user']) => {
-  return jwt.sign(
-    {
-      user_id: userId,
-      email: 'test@example.com',
-      roles,
-    },
-    process.env.JWT_SECRET || 'dev_secret',
-    { expiresIn: '24h' }
-  );
-};
-
-const userToken = createToken(testUserId);
-const userToken2 = createToken(testUserId2);
-const adminToken = createToken(testUserId, ['admin']);
-
+let testUserId = '';
+let testUserId2 = '';
+let userToken = '';
+let userToken2 = '';
+let adminToken = '';
 let createdOrderId = '';
+
+beforeAll(async () => {
+  try {
+    await pool.query('SELECT 1');
+    console.log('Database connection OK');
+    
+    testUserId = uuidv4();
+    testUserId2 = uuidv4();
+    
+    const passwordHash = await bcrypt.hash('password123', 10);
+    
+    await pool.query(
+      'INSERT INTO users (id, email, password_hash, name, roles, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, NOW(), NOW())',
+      [testUserId, `test${Date.now()}@example.com`, passwordHash, 'Test User', ['user']]
+    );
+    
+    await pool.query(
+      'INSERT INTO users (id, email, password_hash, name, roles, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, NOW(), NOW())',
+      [testUserId2, `test2${Date.now()}@example.com`, passwordHash, 'Test User 2', ['user']]
+    );
+    
+    const createToken = (userId, roles = ['user']) => {
+      return jwt.sign(
+        {
+          user_id: userId,
+          email: 'test@example.com',
+          roles,
+        },
+        process.env.JWT_SECRET || 'dev_secret',
+        { expiresIn: '24h' }
+      );
+    };
+    
+    userToken = createToken(testUserId);
+    userToken2 = createToken(testUserId2);
+    adminToken = createToken(testUserId, ['admin']);
+    
+    console.log('Test users created');
+  } catch (error) {
+    console.error('Database setup failed:', error.message);
+    console.error('Make sure Docker containers are running: docker-compose up -d');
+    throw error;
+  }
+});
+
+afterAll(async () => {
+  if (testUserId) {
+    try {
+      await pool.query('DELETE FROM orders WHERE user_id = $1 OR user_id = $2', [testUserId, testUserId2]);
+      await pool.query('DELETE FROM users WHERE id = $1 OR id = $2', [testUserId, testUserId2]);
+    } catch (error) {
+      console.error('Cleanup error:', error.message);
+    }
+  }
+  await pool.end();
+});
 
 describe('Orders API Tests', () => {
   describe('POST /v1/orders', () => {

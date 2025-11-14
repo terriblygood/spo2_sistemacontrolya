@@ -19,7 +19,8 @@
     "zod": "^3.22.4",
     "uuid": "^9.0.1",
     "cors": "^2.8.5",
-    "axios": "^1.6.2"
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3"
   },
   "devDependencies": {
     "jest": "^29.7.0",
@@ -32,6 +33,9 @@
     ],
     "testMatch": [
       "**/__tests__/**/*.test.js"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/__tests__/setup.js"
     ]
   }
 }
