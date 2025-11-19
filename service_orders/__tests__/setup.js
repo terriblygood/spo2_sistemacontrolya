@@ -4,3 +4,6 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'dev_secret';
 process.env.PORT = process.env.PORT || 3002;
 process.env.SERVICE_USERS_URL = process.env.SERVICE_USERS_URL || 'http://service_users:3001';
 
+
+
+
